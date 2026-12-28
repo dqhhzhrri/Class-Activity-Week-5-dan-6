@@ -1,21 +1,23 @@
 :root {
-    --bg-color: #597ac9;
-    --card-bg: #1e293b;
-    --border-color: #334155;
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-    --primary: #3b82f6;
-    --primary-hover: #2563eb;
-    --danger: #ef4444;
-    --danger-hover: #dc2626;
-    --success: #22c55e;
+    --bg-color: #0d1117;
+    --card-bg: #161b22;
+    --card-hover: #1f242c;
+    --border-color: #30363d;
+    --text-main: #e6edf3;
+    --text-muted: #8b949e;
+    --primary: #2f81f7;
+    --primary-hover: #388bfd;
+    --success: #238636;
+    --success-hover: #2ea043;
+    --danger: #f85149;
+    --danger-bg: rgba(248, 81, 73, 0.12);
 }
 
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
 }
 
 body {
@@ -29,26 +31,47 @@ body {
 
 .container {
     width: 100%;
-    max-width: 600px;
+    max-width: 720px;
+}
+
+header {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 20px;
+}
+
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
 }
 
 header h1 {
-    font-size: 1.8rem;
-    margin-bottom: 5px;
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+.badge {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 2px 10px;
 }
 
 header p {
     color: var(--text-muted);
-    font-size: 0.95rem;
-    margin-bottom: 20px;
+    font-size: 0.9rem;
 }
 
 #task-form {
     background-color: var(--card-bg);
-    padding: 20px;
-    border-radius: 10px;
+    padding: 18px;
+    border-radius: 6px;
     border: 1px solid var(--border-color);
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
 
 .form-group {
@@ -60,48 +83,67 @@ header p {
     gap: 10px;
 }
 
-input[type="text"], select, input[type="date"] {
+@media (max-width: 600px) {
+    .form-row {
+        flex-direction: column;
+    }
+}
+
+input[type="text"],
+select,
+input[type="date"] {
     width: 100%;
-    padding: 10px 12px;
+    padding: 9px 12px;
     background-color: var(--bg-color);
     border: 1px solid var(--border-color);
     border-radius: 6px;
     color: var(--text-main);
-    font-size: 0.95rem;
+    font-size: 0.9rem;
+    color-scheme: dark;
 }
 
-input[type="text"]:focus, select:focus, input[type="date"]:focus {
+input[type="text"]:focus,
+select:focus,
+input[type="date"]:focus {
     outline: none;
     border-color: var(--primary);
 }
 
 button[type="submit"] {
-    background-color: var(--primary);
-    color: white;
-    border: none;
-    padding: 0 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background-color: var(--success);
+    color: #fff;
+    border: 1px solid rgba(240, 246, 252, 0.1);
+    padding: 9px 18px;
     border-radius: 6px;
     font-weight: 600;
+    font-size: 0.9rem;
     cursor: pointer;
     white-space: nowrap;
     transition: background 0.2s;
 }
 
 button[type="submit"]:hover {
-    background-color: var(--primary-hover);
+    background-color: var(--success-hover);
 }
 
 .error-text {
     color: var(--danger);
     font-size: 0.85rem;
     margin-top: 8px;
+    min-height: 1.2em;
 }
 
 .controls {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
 }
 
 .filters {
@@ -116,68 +158,89 @@ button[type="submit"]:hover {
     padding: 6px 14px;
     border-radius: 6px;
     cursor: pointer;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 500;
     transition: all 0.2s;
+}
+
+.filter-btn:hover {
+    background-color: var(--card-hover);
+    color: var(--text-main);
 }
 
 .filter-btn.on {
     background-color: var(--primary);
-    color: white;
+    color: #fff;
     border-color: var(--primary);
 }
 
 #task-counter {
     color: var(--text-muted);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    padding: 5px 12px;
+    border-radius: 6px;
 }
 
 #task-list {
     list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    overflow: hidden;
 }
 
 .task-item {
-    background-color: var(--card-bg);
-    border: 1px solid var(--border-color);
-    padding: 15px;
-    border-radius: 8px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-color);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    transition: background 0.15s;
+}
+
+.task-item:last-child {
+    border-bottom: none;
+}
+
+.task-item:hover {
+    background-color: var(--card-hover);
 }
 
 .task-info {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 12px;
     flex: 1;
     overflow: hidden;
 }
 
 .task-info input[type="checkbox"] {
-    width: 18px;
-    height: 18px;
+    margin-top: 3px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
     cursor: pointer;
 }
 
 .task-details {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
     overflow: hidden;
 }
 
 .task-title-text {
-    font-size: 1rem;
+    font-size: 0.95rem;
+    font-weight: 600;
     color: var(--text-main);
     word-break: break-word;
 }
 
 .task-meta {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
 }
 
@@ -187,25 +250,25 @@ button[type="submit"]:hover {
 }
 
 .delete-btn {
-    background: none;
-    border: none;
+    background: transparent;
+    border: 1px solid var(--border-color);
     color: var(--text-muted);
-    font-size: 1.1rem;
+    font-size: 0.82rem;
     cursor: pointer;
-    padding: 5px;
-    border-radius: 4px;
-    transition: color 0.2s;
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: all 0.2s;
 }
 
 .delete-btn:hover {
     color: var(--danger);
+    border-color: var(--danger);
+    background-color: var(--danger-bg);
 }
 
 .empty-state {
     text-align: center;
     color: var(--text-muted);
-    padding: 30px;
-    background-color: var(--card-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
+    padding: 32px 16px;
+    font-size: 0.9rem;
 }
