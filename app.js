@@ -1,6 +1,7 @@
 let tasks = [];
 let currentFilter = 'semua';
-let status = 'loading';
+let searchQuery = '';
+let status = 'loading'; // 'loading' | 'error' | 'ready'
 let loadError = '';
 
 const form = document.getElementById('task-form');
@@ -12,6 +13,7 @@ const errorMsg = document.getElementById('error-msg');
 const taskList = document.getElementById('task-list');
 const taskCounter = document.getElementById('task-counter');
 const filterBtns = document.querySelectorAll('.filter-btn');
+const searchInput = document.getElementById('search-input');
 
 async function api(url, options = {}) {
   const res = await fetch(url, {
@@ -72,11 +74,15 @@ function render() {
     return;
   }
 
+  const q = searchQuery.toLowerCase();
   const filtered = [...tasks]
     .sort((a, b) => a.deadline.localeCompare(b.deadline))
     .filter((task) => {
       if (currentFilter === 'aktif' && task.selesai) return false;
       if (currentFilter === 'selesai' && !task.selesai) return false;
+      if (q && !task.judul.toLowerCase().includes(q) && !task.matkul.toLowerCase().includes(q)) {
+        return false;
+      }
       return true;
     });
 
@@ -200,21 +206,41 @@ taskList.addEventListener('click', async (e) => {
   if (!task) return;
 
   if (e.target.type === 'checkbox') {
-    const updated = await api(`/api/tugas/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ selesai: e.target.checked }),
-    });
-    const idx = tasks.findIndex((t) => t.id === id);
-    if (idx !== -1) tasks[idx] = updated;
+    const prevSelesai = task.selesai;
+    task.selesai = e.target.checked;
+    errorMsg.textContent = '';
     render();
+
+    try {
+      const updated = await api(`/api/tugas/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ selesai: task.selesai }),
+      });
+      const idx = tasks.findIndex((t) => t.id === id);
+      if (idx !== -1) tasks[idx] = updated;
+      render();
+    } catch (err) {
+      task.selesai = prevSelesai;
+      errorMsg.textContent = err.message || 'Gagal memperbarui status tugas.';
+      render();
+    }
   }
 
   if (e.target.classList.contains('delete-btn')) {
-    await api(`/api/tugas/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    });
+    const prevTasks = [...tasks];
     tasks = tasks.filter((t) => t.id !== id);
+    errorMsg.textContent = '';
     render();
+
+    try {
+      await api(`/api/tugas/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+    } catch (err) {
+      tasks = prevTasks;
+      errorMsg.textContent = err.message || 'Gagal menghapus tugas.';
+      render();
+    }
   }
 });
 
@@ -225,6 +251,15 @@ filterBtns.forEach((btn) => {
     currentFilter = btn.dataset.filter;
     render();
   });
+});
+
+let debounceTimer = null;
+searchInput.addEventListener('input', (e) => {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => {
+    searchQuery = e.target.value.trim();
+    render();
+  }, 250);
 });
 
 loadInitialData();
