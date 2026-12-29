@@ -1,275 +1,51 @@
-:root {
-    --bg: #0d1117;
-    --surface: #161b22;
-    --surface-hover: #1f242c;
-    --border: #30363d;
-    --text: #e6edf3;
-    --text-muted: #8b949e;
-    --accent: #2f81f7;
-    --success: #238636;
-    --success-hover: #2ea043;
-    --danger: #f85149;
-    --danger-bg: rgba(248, 81, 73, 0.12);
-}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Tracker Kuliah v2</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="mock-api.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="header-brand">
+        <svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true">
+          <path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"></path>
+        </svg>
+        <h1>Task Tracker Kuliah</h1>
+        <span class="badge">v2 · REST API</span>
+      </div>
+      <p class="subtitle">Kelola tugas kuliahmu langsung dari server.</p>
+    </header>
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
+    <form id="task-form" class="card" novalidate>
+      <div class="form-group">
+        <input type="text" id="task-title" placeholder="Judul tugas (min. 3 karakter)" autocomplete="off">
+      </div>
+      <div class="form-row">
+        <select id="task-course">
+          <option value="">Memuat mata kuliah...</option>
+        </select>
+        <input type="date" id="task-deadline">
+        <button type="submit" id="submit-btn">Tambah</button>
+      </div>
+      <p id="error-msg" class="error-text" role="alert"></p>
+    </form>
 
-body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-    background-color: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
-    padding: 32px 16px;
-}
+    <div class="controls">
+      <div class="filters">
+        <button type="button" class="filter-btn on" data-filter="semua">Semua</button>
+        <button type="button" class="filter-btn" data-filter="aktif">Aktif</button>
+        <button type="button" class="filter-btn" data-filter="selesai">Selesai</button>
+      </div>
+      <input type="search" id="search-input" class="search-input" placeholder="Cari tugas...">
+      <span id="task-counter" class="counter">0 tugas aktif</span>
+    </div>
 
-.container {
-    max-width: 780px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.app-header {
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--border);
-}
-
-.header-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.header-brand h1 {
-    font-size: 1.35rem;
-    font-weight: 600;
-}
-
-.badge {
-    font-size: 0.72rem;
-    font-weight: 500;
-    color: var(--text-muted);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 2px 10px;
-}
-
-.subtitle {
-    margin-top: 4px;
-    font-size: 0.875rem;
-    color: var(--text-muted);
-}
-
-.card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 16px;
-}
-
-#task-form {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.form-row {
-    display: grid;
-    grid-template-columns: 1.6fr 1fr auto;
-    gap: 10px;
-}
-
-@media (max-width: 600px) {
-    .form-row {
-        grid-template-columns: 1fr;
-    }
-}
-
-input[type="text"],
-input[type="date"],
-select {
-    width: 100%;
-    background: var(--bg);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 9px 12px;
-    font-size: 0.9rem;
-    outline: none;
-    color-scheme: dark;
-}
-
-input:focus,
-select:focus {
-    border-color: var(--accent);
-}
-
-.btn-submit {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    background: var(--success);
-    color: #fff;
-    border: 1px solid rgba(240, 246, 252, 0.1);
-    border-radius: 6px;
-    padding: 9px 16px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.btn-submit:hover {
-    background: var(--success-hover);
-}
-
-.error-text {
-    font-size: 0.85rem;
-    color: var(--danger);
-    min-height: 1.2em;
-}
-
-.controls {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.filters {
-    display: flex;
-    gap: 8px;
-}
-
-.filter-btn {
-    background: var(--surface);
-    color: var(--text-muted);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 6px 14px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    cursor: pointer;
-}
-
-.filter-btn:hover {
-    background: var(--surface-hover);
-    color: var(--text);
-}
-
-.filter-btn.on {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
-}
-
-.counter {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 5px 12px;
-}
-
-.list-card {
-    padding: 0;
-    list-style: none;
-    overflow: hidden;
-}
-
-.task-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--border);
-}
-
-.task-item:last-child {
-    border-bottom: none;
-}
-
-.task-item:hover {
-    background: var(--surface-hover);
-}
-
-.task-left {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    flex: 1;
-    min-width: 0;
-}
-
-.task-checkbox {
-    margin-top: 4px;
-    width: 16px;
-    height: 16px;
-    accent-color: var(--accent);
-    cursor: pointer;
-}
-
-.task-info {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-}
-
-.task-title {
-    font-size: 0.95rem;
-    font-weight: 600;
-    word-break: break-word;
-}
-
-.task-item.done .task-title {
-    text-decoration: line-through;
-    color: var(--text-muted);
-}
-
-.task-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 0.78rem;
-    color: var(--text-muted);
-}
-
-.meta-pill {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1px 8px;
-}
-
-.btn-delete {
-    background: transparent;
-    color: var(--text-muted);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 6px 10px;
-    font-size: 0.8rem;
-    cursor: pointer;
-}
-
-.btn-delete:hover {
-    color: var(--danger);
-    border-color: var(--danger);
-    background: var(--danger-bg);
-}
-
-.empty-state {
-    padding: 32px 16px;
-    text-align: center;
-    color: var(--text-muted);
-    font-size: 0.9rem;
-}
+    <ul id="task-list" class="card list-card"></ul>
+  </div>
+</body>
+</html>
