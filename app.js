@@ -11,6 +11,7 @@ const submitBtn = document.getElementById('submit-btn');
 const errorMsg = document.getElementById('error-msg');
 const taskList = document.getElementById('task-list');
 const taskCounter = document.getElementById('task-counter');
+const filterBtns = document.querySelectorAll('.filter-btn');
 
 async function api(url, options = {}) {
   const res = await fetch(url, {
@@ -183,6 +184,47 @@ form.addEventListener('submit', async (e) => {
     submitBtn.disabled = false;
     submitBtn.textContent = originalLabel;
   }
+});
+
+taskList.addEventListener('click', async (e) => {
+  if (e.target.classList.contains('btn-retry')) {
+    loadInitialData();
+    return;
+  }
+
+  const item = e.target.closest('.task-item');
+  if (!item) return;
+
+  const id = item.dataset.id;
+  const task = tasks.find((t) => t.id === id);
+  if (!task) return;
+
+  if (e.target.type === 'checkbox') {
+    const updated = await api(`/api/tugas/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ selesai: e.target.checked }),
+    });
+    const idx = tasks.findIndex((t) => t.id === id);
+    if (idx !== -1) tasks[idx] = updated;
+    render();
+  }
+
+  if (e.target.classList.contains('delete-btn')) {
+    await api(`/api/tugas/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    tasks = tasks.filter((t) => t.id !== id);
+    render();
+  }
+});
+
+filterBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    filterBtns.forEach((b) => b.classList.remove('on'));
+    btn.classList.add('on');
+    currentFilter = btn.dataset.filter;
+    render();
+  });
 });
 
 loadInitialData();
