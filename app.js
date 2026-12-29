@@ -1,9 +1,14 @@
 let tasks = [];
 let currentFilter = 'semua';
-let status = 'loading'; // 'loading' | 'error' | 'ready'
+let status = 'loading';
 let loadError = '';
 
+const form = document.getElementById('task-form');
+const inputTitle = document.getElementById('task-title');
 const inputCourse = document.getElementById('task-course');
+const inputDeadline = document.getElementById('task-deadline');
+const submitBtn = document.getElementById('submit-btn');
+const errorMsg = document.getElementById('error-msg');
 const taskList = document.getElementById('task-list');
 const taskCounter = document.getElementById('task-counter');
 
@@ -148,5 +153,36 @@ async function loadInitialData() {
 
   render();
 }
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorMsg.textContent = '';
+
+  const payload = {
+    judul: inputTitle.value.trim(),
+    matkul: inputCourse.value,
+    deadline: inputDeadline.value,
+  };
+
+  submitBtn.disabled = true;
+  const originalLabel = submitBtn.textContent;
+  submitBtn.textContent = 'Mengirim...';
+
+  try {
+    const created = await api('/api/tugas', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    tasks.push(created);
+    form.reset();
+    status = 'ready';
+    render();
+  } catch (err) {
+    errorMsg.textContent = err.message || 'Gagal menambah tugas.';
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = originalLabel;
+  }
+});
 
 loadInitialData();
